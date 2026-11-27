@@ -17,15 +17,45 @@ jobs:
         with:
           node-version: 22
 
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
       - name: Install dependencies
         run: npm install
 
       - name: Prepare web files
         run: |
           mkdir -p www
-          cp index.html www/
+          rsync -av \
+            --exclude='.git' \
+            --exclude='.github' \
+            --exclude='node_modules' \
+            --exclude='android' \
+            --exclude='www' \
+            --exclude='package*.json' \
+            --exclude='capacitor.config.*' \
+            ./ www/
 
-      - name: Build Android project
+      - name: Add Android
+        run: npx cap add android
+
+      - name: Sync Android
+        run: npx cap sync android
+
+      - name: Build APK
         run: |
-          npx cap add android
-          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Universal-POS-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
