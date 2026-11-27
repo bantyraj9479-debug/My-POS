@@ -1,0 +1,7 @@
+
+{
+  "appId": "com.universalpos.app",
+  "appName": "Universal POS",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
