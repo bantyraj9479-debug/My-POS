@@ -1,11 +1,10 @@
-
 {
   "name": "my-pos",
   "version": "1.0.0",
   "private": true,
   "description": "Universal POS Android App",
   "scripts": {
-    "build": "echo Build completed"
+    "build": "esbuild printer.js --bundle --format=iife --outfile=printer.bundle.js"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
@@ -13,6 +12,7 @@
     "@capgo/capacitor-printer": "7.0.14"
   },
   "devDependencies": {
-    "@capacitor/cli": "^7.4.3"
+    "@capacitor/cli": "^7.4.3",
+    "esbuild": "^0.25.0"
   }
 }
