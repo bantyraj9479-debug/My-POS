@@ -820,11 +820,60 @@ $('clearCart').onclick=()=>{cart={};renderCart();renderProducts()};
 $('checkoutBtn').onclick=checkout;
 $('closeInvoice').onclick=()=> $('invoiceModal').classList.remove('show');
 $('invoiceModal').onclick=e=>{if(e.target===$('invoiceModal'))$('invoiceModal').classList.remove('show')};
-function printCurrentInvoice(){
-  const content=$('receiptPrint').innerHTML;
-  if(!content){toast('Invoice not available');return;}
-  window.print();
+
+async function printCurrentInvoice(){
+  const content = $('receiptPrint').innerHTML;
+
+  if(!content){
+    toast('Invoice not available');
+    return;
+  }
+
+  if(!window.POSPrinter || !window.POSPrinter.printHtml){
+    toast('Printer plugin not ready. Please rebuild APK.');
+    return;
+  }
+
+  const styles = Array.from(document.querySelectorAll('style'))
+    .map(style => style.textContent)
+    .join('\n');
+
+  const html = `<!DOCTYPE html>
+  <html>
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal POS Invoice</title>
+    <style>
+      ${styles}
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        margin: 0;
+        padding: 12px;
+      }
+      #receiptPrint {
+        display: block !important;
+        visibility: visible !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="receiptPrint">${content}</div>
+  </body>
+  </html>`;
+
+  try {
+    await window.POSPrinter.printHtml({
+      name: 'Universal POS Invoice',
+      html: html
+    });
+  } catch(error) {
+    console.error('Print error:', error);
+    toast('Print open nahi ho paya');
+  }
 }
+
 $('printInvoice').onclick=printCurrentInvoice;
 $('downloadInvoice').onclick=printCurrentInvoice;
 $('toggleCosts').onclick=()=>{costsVisible=!costsVisible;renderStats()};
