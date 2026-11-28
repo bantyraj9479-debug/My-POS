@@ -21,11 +21,11 @@
   --radius:18px;
 }
 *{box-sizing:border-box}
-html{min-height:100%;background:var(--page);overflow-x:hidden}
+html{min-height:100%;background:var(--page);overflow-x:clip}
 body{
   margin:0;min-height:100vh;background:#f7f9f5;color:var(--ink);
   font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
-  font-size:14px;line-height:1.45;overflow-x:hidden
+  font-size:14px;line-height:1.45;overflow-x:clip
 }
 button,input,select{font:inherit}
 button{cursor:pointer;border:0}
@@ -73,6 +73,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .stats .stat:nth-child(3){border-top:4px solid #8bdc48}
 .stats .stat:nth-child(4){border-top:4px solid #e8cf00}
 .section{
+  overflow:visible;
   background:#fff;border:1px solid #e9eee5;border-radius:19px;
   padding:19px;margin-bottom:16px;
   box-shadow:0 7px 23px rgba(42,65,30,.065);min-width:0
@@ -90,7 +91,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .quickqty{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:5px 0 12px}
 .quickqty select{max-width:110px}
 .product-sticky-tools{
-  position:sticky;top:0;z-index:15;background:rgba(255,255,255,.97);
+  position:-webkit-sticky;position:sticky;top:0;z-index:40;align-self:start;background:#fff;
   padding:10px 0 7px;margin:0 0 12px;
   border-bottom:1px solid #edf0e6;
   box-shadow:0 7px 17px rgba(40,65,30,.07)
@@ -309,8 +310,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .invoice-modal.show{display:flex}
 .invoice-dialog{width:min(520px,100%);max-height:calc(100dvh - 24px);overflow:auto;background:#fff;border-radius:18px;padding:16px;box-shadow:0 22px 65px rgba(0,0,0,.25)}
 .invoice-actions{display:flex;gap:8px;position:sticky;bottom:-16px;background:#fff;padding:12px 0 0;margin-top:12px}
-.invoice-actions button{flex:1;min-height:42px;border-radius:10px;font-weight:750}
-.invoice-save{background:#32CD32;color:#153315}.invoice-close{background:#f1f4ed;color:#344532;border:1px solid #e1e8da}
+.invoice-actions button{flex:1;min-width:0;min-height:42px;border-radius:10px;font-weight:750;padding:8px 5px;font-size:12px}
+.invoice-save{background:#32CD32;color:#153315}.invoice-download{background:#ffff00;color:#303000}.invoice-close{background:#f1f4ed;color:#344532;border:1px solid #e1e8da}
 .invoice-dialog .receipt{text-align:center;color:#111;font-family:Arial,sans-serif}
 .invoice-dialog .receipt table{width:100%;border-collapse:collapse;margin:14px 0}
 .invoice-dialog .receipt td,.invoice-dialog .receipt th{padding:7px 2px;border-bottom:1px dashed #999;text-align:left}
@@ -482,9 +483,10 @@ button:disabled{opacity:.45;cursor:not-allowed}
     <div id="invoicePreview"></div>
     <div class="invoice-actions">
       <button type="button" class="invoice-close" id="closeInvoice">Close</button>
-      <button type="button" class="invoice-save" id="saveInvoice">Save / Print</button>
+      <button type="button" class="invoice-save" id="printInvoice">Print Receipt</button>
+      <button type="button" class="invoice-download" id="downloadInvoice">Download PDF</button>
     </div>
-    <p class="notice">Save / Print दबाने पर Android या ब्राउज़र का Print विकल्प खुलेगा। वहाँ “Save as PDF” चुन सकते हैं।</p>
+    <p class="notice">Print Receipt से प्रिंटर चुनें। Download PDF दबाने पर Print विकल्प खुलेगा—वहाँ “Save as PDF” चुनकर PDF सेव करें।</p>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -818,11 +820,13 @@ $('clearCart').onclick=()=>{cart={};renderCart();renderProducts()};
 $('checkoutBtn').onclick=checkout;
 $('closeInvoice').onclick=()=> $('invoiceModal').classList.remove('show');
 $('invoiceModal').onclick=e=>{if(e.target===$('invoiceModal'))$('invoiceModal').classList.remove('show')};
-$('saveInvoice').onclick=()=>{
+function printCurrentInvoice(){
   const content=$('receiptPrint').innerHTML;
   if(!content){toast('Invoice not available');return;}
   window.print();
-};
+}
+$('printInvoice').onclick=printCurrentInvoice;
+$('downloadInvoice').onclick=printCurrentInvoice;
 $('toggleCosts').onclick=()=>{costsVisible=!costsVisible;renderStats()};
 $('clearSales').onclick=()=>{
   if(confirm('Clear all sales history?')){
