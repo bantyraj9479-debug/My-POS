@@ -305,6 +305,27 @@ button:disabled{opacity:.45;cursor:not-allowed}
   .receipt .r-total{font-size:19px;font-weight:bold}
 }
 #receiptPrint{display:none}
+.invoice-modal{position:fixed;inset:0;background:rgba(15,23,42,.58);display:none;align-items:center;justify-content:center;padding:12px;z-index:50}
+.invoice-modal.show{display:flex}
+.invoice-dialog{width:min(520px,100%);max-height:calc(100dvh - 24px);overflow:auto;background:#fff;border-radius:18px;padding:16px;box-shadow:0 22px 65px rgba(0,0,0,.25)}
+.invoice-actions{display:flex;gap:8px;position:sticky;bottom:-16px;background:#fff;padding:12px 0 0;margin-top:12px}
+.invoice-actions button{flex:1;min-height:42px;border-radius:10px;font-weight:750}
+.invoice-save{background:#32CD32;color:#153315}.invoice-close{background:#f1f4ed;color:#344532;border:1px solid #e1e8da}
+.invoice-dialog .receipt{text-align:center;color:#111;font-family:Arial,sans-serif}
+.invoice-dialog .receipt table{width:100%;border-collapse:collapse;margin:14px 0}
+.invoice-dialog .receipt td,.invoice-dialog .receipt th{padding:7px 2px;border-bottom:1px dashed #999;text-align:left}
+.invoice-dialog .receipt td:last-child,.invoice-dialog .receipt th:last-child{text-align:right}
+.invoice-dialog .receipt .r-total{font-size:19px;font-weight:bold}
+@media print{
+  body{background:#fff!important}
+  .app,.modal,.toast,.invoice-modal{display:none!important}
+  #receiptPrint{display:block!important;font-family:Arial,sans-serif;color:#111;padding:20px}
+  .receipt{text-align:center;max-width:360px;margin:auto}
+  .receipt table{width:100%;border-collapse:collapse;margin:16px 0}
+  .receipt td,.receipt th{padding:7px 2px;border-bottom:1px dashed #999;text-align:left}
+  .receipt td:last-child,.receipt th:last-child{text-align:right}
+  .receipt .r-total{font-size:19px;font-weight:bold}
+}
 </style>
 </head>
 <body>
@@ -456,6 +477,16 @@ button:disabled{opacity:.45;cursor:not-allowed}
 </div>
 
 <div id="receiptPrint"></div>
+<div class="invoice-modal" id="invoiceModal" role="dialog" aria-modal="true" aria-label="Invoice preview">
+  <div class="invoice-dialog">
+    <div id="invoicePreview"></div>
+    <div class="invoice-actions">
+      <button type="button" class="invoice-close" id="closeInvoice">Close</button>
+      <button type="button" class="invoice-save" id="saveInvoice">Save / Print</button>
+    </div>
+    <p class="notice">Save / Print दबाने पर Android या ब्राउज़र का Print विकल्प खुलेगा। वहाँ “Save as PDF” चुन सकते हैं।</p>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -760,8 +791,12 @@ function checkout(){
     grossProfit:costComplete?t.subtotal-costTotal:null,...t
   };
   sales.unshift(sale);cart={};$('customer').value='';
-  persist();renderAll();$('receiptPrint').innerHTML=makeReceipt(sale);
-  toast('Sale completed');setTimeout(()=>window.print(),250);
+  persist();renderAll();
+  const receipt=makeReceipt(sale);
+  $('receiptPrint').innerHTML=receipt;
+  $('invoicePreview').innerHTML=receipt;
+  $('invoiceModal').classList.add('show');
+  toast('Sale completed');
 }
 
 /* BUTTON EVENTS */
@@ -781,6 +816,13 @@ $('sort').onchange=renderProducts;
 $('taxRate').oninput=renderCart;
 $('clearCart').onclick=()=>{cart={};renderCart();renderProducts()};
 $('checkoutBtn').onclick=checkout;
+$('closeInvoice').onclick=()=> $('invoiceModal').classList.remove('show');
+$('invoiceModal').onclick=e=>{if(e.target===$('invoiceModal'))$('invoiceModal').classList.remove('show')};
+$('saveInvoice').onclick=()=>{
+  const content=$('receiptPrint').innerHTML;
+  if(!content){toast('Invoice not available');return;}
+  window.print();
+};
 $('toggleCosts').onclick=()=>{costsVisible=!costsVisible;renderStats()};
 $('clearSales').onclick=()=>{
   if(confirm('Clear all sales history?')){
