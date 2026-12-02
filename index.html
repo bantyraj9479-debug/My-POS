@@ -547,19 +547,241 @@ html,body{
     border-radius:14px;
   }
   .product .product-overlay{
-    padding:8px;
+
+/* ===== UNIVERSAL YELLOW LIME THEME ===== */
+
+html,body{
+  background:#f5f9e9!important;
+  color:#26351e;
+}
+
+.section,.stat{
+  background:#fbffed!important;
+  border-color:#dce9c9!important;
+  box-shadow:0 7px 22px rgba(70,110,30,.09);
+}
+
+.soft{
+  background:#f3f9df!important;
+  border-color:#d8e9ae!important;
+  color:#344b25;
+}
+
+.primary,.add{
+  background:#32CD32;
+  color:#153315;
+}
+
+/* ===== PRODUCT CARDS ===== */
+
+.products{
+  gap:13px;
+}
+
+.product{
+  position:relative;
+  height:270px;
+  min-height:270px;
+  padding:0!important;
+  overflow:hidden;
+  border:2px solid #d7ebad;
+  border-radius:17px;
+  background:#e6f5cb;
+  box-shadow:0 7px 18px rgba(50,100,25,.15);
+  isolation:isolate;
+}
+
+.product:hover{
+  transform:translateY(-2px);
+  border-color:#32CD32;
+}
+
+/* Full card image */
+
+.product .product-media-fill{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:0;
+  overflow:hidden;
+  background:#e6f5cb;
+}
+
+.product .product-photo{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  padding:0;
+  margin:0;
+  object-fit:cover;
+  object-position:center;
+  border:0;
+  border-radius:0;
+  background:transparent;
+}
+
+.product .product-media-fill .emoji{
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
+  width:100%;
+  height:100%;
+  margin:0;
+  font-size:85px;
+  background:linear-gradient(145deg,#faffd9,#c9f59c);
+}
+
+/* Full card transparent gradient */
+
+.product::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  background:linear-gradient(
+    to bottom,
+    rgba(0,0,0,.08) 0%,
+    rgba(0,0,0,0) 30%,
+    rgba(0,0,0,.12) 55%,
+    rgba(0,0,0,.65) 100%
+  );
+}
+
+/* Product information */
+
+.product .product-overlay{
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  z-index:2;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  padding:10px 10px 48px;
+  background:transparent!important;
+  color:white;
+  pointer-events:none;
+}
+
+.product .product-overlay h3{
+  margin:0 0 4px;
+  color:white;
+  font-size:14px;
+  font-weight:850;
+  line-height:1.3;
+  text-shadow:0 2px 5px #000;
+}
+
+.product .product-overlay .meta{
+  margin:0 0 6px;
+  color:#fff;
+  font-size:10px;
+  text-shadow:0 1px 4px #000;
+}
+
+.product .product-overlay .product-foot{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:7px;
+  margin:5px 0 0;
+  align-items:center;
+}
+
+.product .product-overlay .price{
+  grid-column:1/-1;
+  color:#ffff65;
+  font-size:17px;
+  font-weight:900;
+  text-shadow:0 2px 5px #000;
+}
+
+.product .product-overlay .add,
+.product .product-overlay .change-price{
+  width:100%;
+  min-height:35px;
+  padding:6px 4px;
+  border-radius:9px;
+  font-size:10px;
+  font-weight:850;
+  pointer-events:auto;
+}
+
+.product .product-overlay .add{
+  background:rgba(50,205,50,.92);
+  border:1px solid #8cff72;
+  color:#102d0c;
+}
+
+.product .product-overlay .change-price{
+  background:rgba(255,255,0,.92);
+  border:1px solid #ffff80;
+  color:#333300;
+}
+
+.product .product-overlay .tapcount{
+  margin:7px 0 0;
+  color:white;
+  font-size:10px;
+  font-weight:750;
+  text-shadow:0 1px 4px #000;
+}
+
+/* Edit and Delete: bottom-right original position */
+
+.product .product-management{
+  position:absolute;
+  right:8px;
+  bottom:8px;
+  z-index:4;
+  display:flex;
+  justify-content:flex-end;
+  gap:6px;
+  margin:0;
+  pointer-events:none;
+}
+
+.product .product-management button{
+  pointer-events:auto;
+  background:rgba(20,35,15,.78);
+  color:white;
+  border:1px solid rgba(255,255,255,.55);
+  border-radius:8px;
+  padding:6px 9px;
+  font-size:10px;
+}
+
+/* ===== MOBILE ===== */
+
+@media(max-width:520px){
+  .product{
+    height:245px;
+    min-height:245px;
+    border-radius:14px;
   }
+
+  .product .product-overlay{
+    padding:8px 8px 45px;
+  }
+
   .product .product-overlay h3{
     font-size:12px;
   }
+
   .product .product-overlay .price{
     font-size:15px;
   }
+
   .product .product-overlay .add,
   .product .product-overlay .change-price{
     min-height:32px;
     font-size:9px;
   }
+
   .product .product-media-fill .emoji{
     font-size:65px;
   }
@@ -571,6 +793,7 @@ html,body{
     min-height:225px;
   }
 }
+
 
 </style>
 </head>
