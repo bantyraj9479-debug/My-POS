@@ -818,18 +818,38 @@ function renderProducts(){
   $('productCount').textContent=list.length+' items';
   $('products').innerHTML=list.length?list.map(p=>{
     const shownPrice=Number(selectedPrices[p.id]||p.price);
-    return `<article class="product">
-      ${p.photo?`<img class="product-photo" src="${p.photo}" alt="${escapeHtml(p.name)}">`:`<div class="emoji">${escapeHtml(p.emoji||'📦')}</div>`}
-      <h3 title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</h3>
-      <div class="meta">${escapeHtml(p.category)} · Stock: ${Number(p.stock).toFixed(3).replace(/\.?0+$/,'')} ${escapeHtml(p.unit||'pcs')}</div>
-      <div class="product-foot">
-        <span class="price">${money(shownPrice)} / ${escapeHtml(p.unit||'pcs')}</span>
-        <button class="add" data-add="${p.id}" ${p.stock<=0?'disabled':''}>＋ Add</button>
-        <button class="soft change-price" data-product-price="${p.id}" type="button">Change Price</button>
-      </div>
-      <div class="tapcount">In bill: ${Number(productCartQty(p.id)).toFixed(3).replace(/\.?0+$/,'')} ${escapeHtml(p.unit||'pcs')}</div>
-      <div><button class="muted" data-edit="${p.id}" type="button">Edit</button><button class="muted" data-delete="${p.id}" type="button">Delete</button></div>
-    </article>`;
+    
+return `<article class="product">
+  <div class="product-media-fill">
+    ${p.photo
+      ? `<img class="product-photo" src="${p.photo}" alt="${escapeHtml(p.name)}">`
+      : `<div class="emoji">${escapeHtml(p.emoji||'📦')}</div>`}
+  </div>
+
+  <div class="product-management">
+    <button class="muted" data-edit="${p.id}" type="button">Edit</button>
+    <button class="muted" data-delete="${p.id}" type="button">Delete</button>
+  </div>
+
+  <div class="product-overlay">
+    <h3 title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</h3>
+
+    <div class="meta">
+      ${escapeHtml(p.category)} · Stock: ${Number(p.stock).toFixed(3).replace(/\.?0+$/,'')} ${escapeHtml(p.unit||'pcs')}
+    </div>
+
+    <div class="product-foot">
+      <span class="price">${money(shownPrice)} / ${escapeHtml(p.unit||'pcs')}</span>
+      <button class="add" data-add="${p.id}" ${p.stock<=0?'disabled':''}>＋ Add</button>
+      <button class="soft change-price" data-product-price="${p.id}" type="button">Change Price</button>
+    </div>
+
+    <div class="tapcount">
+      In bill: ${Number(productCartQty(p.id)).toFixed(3).replace(/\.?0+$/,'')} ${escapeHtml(p.unit||'pcs')}
+    </div>
+  </div>
+</article>`;
+
   }).join(''):'<div class="empty">No products found.</div>';
   $('products').querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>addToCart(+b.dataset.add));
   $('products').querySelectorAll('[data-product-price]').forEach(b=>b.onclick=()=>openPricePicker(+b.dataset.productPrice,null,'product'));
